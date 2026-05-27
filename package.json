@@ -22,7 +22,7 @@
     "bitdigo",
     "core"
   ],
-  "author": "BitDigo",
+  "author": "BitDigo (BNOS)",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
