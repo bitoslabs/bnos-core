@@ -1,6 +1,6 @@
 # @bnos/core
 
-Core library for the BitDigo Network Operations System (BNOS).
+Core library for the Bitcoin Network Operations System (BNOS).
 
 `@bnos/core` provides fundamental utilities, types, and constants for building applications on top of the Nostr protocol and the BNOS ecosystem.
 
@@ -58,6 +58,10 @@ if (isReplaceableKind(10002)) {
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for more details.
+
+## Acknowledgments
+
+A special thanks to **BitDigo** for their continued contributions, sponsorship, and support in building the foundational architecture of the Bitcoin Network Operations System (BNOS).
 
 ## License
 

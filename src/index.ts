@@ -24,6 +24,33 @@ export {
 } from "./relays";
 
 export {
+  COMPANY_WIDE_ROLES,
+  bootstrapIdentityAndCompanies,
+  buildBranchAccessByCompany,
+  createSyncQueryWindow,
+  getEventsCursor,
+  getSyncCursorKey,
+  getTagValue,
+  getTagValues,
+  normalizeBranchIds,
+  readSyncCursor,
+  uniqueLatest,
+  withQueryWindow,
+  writeSyncCursor,
+  type BootstrapImportEvent,
+  type BootstrapProfileSync,
+  type BootstrapQuery,
+  type BootstrapQueryEvents,
+  type BootstrapQueryPlanOptions,
+  type BootstrapQueryPlanResult,
+  type BootstrapSyncMode,
+  type StaffSyncAccess,
+  type SyncCursorStorage,
+  type SyncQueryWindow,
+  type SyncWindowOptions,
+} from "./sync";
+
+export {
   BNOS_AUTH_STORAGE_KEYS,
   createAuthSnapshotFromPrivateKey,
   normalizePrivateKey,

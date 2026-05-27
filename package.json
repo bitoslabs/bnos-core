@@ -1,7 +1,7 @@
 {
   "name": "@bnos/core",
   "version": "0.1.0",
-  "description": "Core library for the BitDigo Network Operations System (BNOS)",
+  "description": "Core library for the Bitcoin Network Operations System (BNOS)",
   "type": "module",
   "files": [
     "src"
@@ -10,7 +10,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth/index.ts",
-    "./events/kinds": "./src/events/kinds.ts"
+    "./events": "./src/events/index.ts",
+    "./events/kinds": "./src/events/kinds.ts",
+    "./relays": "./src/relays/index.ts",
+    "./sync": "./src/sync/index.ts"
   },
   "repository": {
     "type": "git",
@@ -22,7 +25,7 @@
     "bitdigo",
     "core"
   ],
-  "author": "BitDigo (BNOS)",
+  "author": "BNOS",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
