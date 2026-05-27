@@ -112,7 +112,7 @@ export const publishToRelays = async (
     return false;
   }
 
-  const results = await Promise.allSettled(
+  const results: PromiseSettledResult<string>[] = await Promise.allSettled(
     getPool().publish(relays, event as NostrToolsEvent, {
       maxWait: options.maxWaitMs ?? DEFAULT_PUBLISH_WAIT_MS,
       abort: options.abort,

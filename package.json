@@ -3,32 +3,14 @@
   "version": "0.1.0",
   "description": "Core library for the BitDigo Network Operations System (BNOS)",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "main": "./src/index.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./auth": {
-      "types": "./dist/auth/index.d.ts",
-      "import": "./dist/auth/index.js"
-    },
-    "./events": {
-      "types": "./dist/events/index.d.ts",
-      "import": "./dist/events/index.js"
-    },
-    "./events/kinds": {
-      "types": "./dist/events/kinds.d.ts",
-      "import": "./dist/events/kinds.js"
-    },
-    "./relays": {
-      "types": "./dist/relays/index.d.ts",
-      "import": "./dist/relays/index.js"
-    }
-  },
-  "scripts": {
-    "build": "tsc"
+    ".": "./src/index.ts",
+    "./auth": "./src/auth/index.ts",
+    "./events/kinds": "./src/events/kinds.ts"
   },
   "repository": {
     "type": "git",
@@ -47,8 +29,5 @@
   },
   "dependencies": {
     "nostr-tools": "^2.23.3"
-  },
-  "devDependencies": {
-    "typescript": "^5.0.0"
   }
 }
