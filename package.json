@@ -12,16 +12,19 @@
     "./auth": "./src/auth/index.ts",
     "./events": "./src/events/index.ts",
     "./events/kinds": "./src/events/kinds.ts",
+    "./migration": "./src/migration/index.ts",
     "./relays": "./src/relays/index.ts",
-    "./sync": "./src/sync/index.ts"
+    "./sync": "./src/sync/index.ts",
+    "./types": "./src/types/index.ts"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bitdigo/bnos-core.git"
+    "url": "git+https://github.com/bitoslabs/bnos-core.git"
   },
   "keywords": [
     "bnos",
     "nostr",
+    "bitoslabs",
     "bitdigo",
     "core"
   ],
