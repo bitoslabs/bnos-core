@@ -89,17 +89,45 @@ export const preconnectRelays = async (
   };
 };
 
+const getReadyRelays = async (
+  relayUrls: string[],
+  options: { timeoutMs?: number; abort?: AbortSignal } = {},
+) => {
+  if (!isBrowser() || isBrowserOffline()) return [];
+
+  const relays = normalizeRelayUrls(relayUrls);
+  if (!relays.length) return [];
+
+  const results = await Promise.allSettled(
+    relays.map(async (url) => {
+      await ensureRelayConnected(url, options);
+      return url;
+    }),
+  );
+
+  return results
+    .filter(
+      (result): result is PromiseFulfilledResult<string> =>
+        result.status === "fulfilled",
+    )
+    .map((result) => result.value);
+};
+
 export const queryRelays = async <T extends NostrEvent = NostrEvent>(
   relayUrls: string[],
   filter: Filter | Record<string, unknown>,
   options: { maxWaitMs?: number } = {},
 ) => {
-  const relays = normalizeRelayUrls(relayUrls);
-  if (!relays.length || !isBrowser() || isBrowserOffline()) return [] as T[];
+  const relays = await getReadyRelays(relayUrls);
+  if (!relays.length) return [] as T[];
 
-  return (await getPool().querySync(relays, filter as Filter, {
-    maxWait: options.maxWaitMs ?? DEFAULT_QUERY_WAIT_MS,
-  })) as T[];
+  try {
+    return (await getPool().querySync(relays, filter as Filter, {
+      maxWait: options.maxWaitMs ?? DEFAULT_QUERY_WAIT_MS,
+    })) as T[];
+  } catch {
+    return [] as T[];
+  }
 };
 
 export const publishToRelays = async (
@@ -107,8 +135,14 @@ export const publishToRelays = async (
   relayUrls: string[],
   options: { maxWaitMs?: number; abort?: AbortSignal } = {},
 ) => {
-  const relays = normalizeRelayUrls(relayUrls);
-  if (!relays.length || !event.sig || !isBrowser() || isBrowserOffline()) {
+  if (!event.sig || !isBrowser() || isBrowserOffline()) {
+    return false;
+  }
+
+  const relays = await getReadyRelays(relayUrls, {
+    abort: options.abort,
+  });
+  if (!relays.length) {
     return false;
   }
 
