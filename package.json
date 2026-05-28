@@ -4,18 +4,47 @@
   "description": "Core library for the Bitcoin Network Operations System (BNOS)",
   "type": "module",
   "files": [
-    "src"
+    "dist"
   ],
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./auth": "./src/auth/index.ts",
-    "./events": "./src/events/index.ts",
-    "./events/kinds": "./src/events/kinds.ts",
-    "./migration": "./src/migration/index.ts",
-    "./relays": "./src/relays/index.ts",
-    "./sync": "./src/sync/index.ts",
-    "./types": "./src/types/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "import": "./dist/auth/index.js"
+    },
+    "./events": {
+      "types": "./dist/events/index.d.ts",
+      "import": "./dist/events/index.js"
+    },
+    "./events/kinds": {
+      "types": "./dist/events/kinds.d.ts",
+      "import": "./dist/events/kinds.js"
+    },
+    "./migration": {
+      "types": "./dist/migration/index.d.ts",
+      "import": "./dist/migration/index.js"
+    },
+    "./relays": {
+      "types": "./dist/relays/index.d.ts",
+      "import": "./dist/relays/index.js"
+    },
+    "./sync": {
+      "types": "./dist/sync/index.d.ts",
+      "import": "./dist/sync/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
   },
   "repository": {
     "type": "git",
