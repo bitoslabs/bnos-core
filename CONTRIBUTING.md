@@ -1,6 +1,6 @@
-# Contributing to @bnos/core
+# Contributing to @bitos/bnos-core
 
-First off, thank you for considering contributing to `@bnos/core`! It's people like you that make open source such a great community.
+First off, thank you for considering contributing to `@bitos/bnos-core`! It's people like you that make open source such a great community.
 
 ## Development Setup
 

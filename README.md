@@ -1,68 +1,204 @@
-# @bnos/core
+# @bitos/bnos-core
 
-Core library for the Bitcoin Network Operations System (BNOS).
+Core TypeScript utilities for the Bitcoin Network Operations System (BNOS).
 
-`@bnos/core` provides fundamental utilities, types, and constants for building applications on top of the Nostr protocol and the BNOS ecosystem.
+`@bitos/bnos-core` provides shared Nostr helpers, BNOS record types, sync utilities, relay helpers, and migration tools used across BNOS applications.
 
 ## Installation
 
-You can install the package using npm, yarn, or pnpm:
+```bash
+npm install @bitos/bnos-core
+```
 
 ```bash
-npm install @bnos/core
-# or
-yarn add @bnos/core
-# or
-pnpm add @bnos/core
+yarn add @bitos/bnos-core
 ```
+
+```bash
+pnpm add @bitos/bnos-core
+```
+
+## Features
+
+- Nostr key normalization for `nsec`, `npub`, and hex keys
+- Auth snapshot helpers for BNOS login state
+- Nostr event kind constants and helpers
+- Event signing with `nsec` keys or browser extension signers
+- Browser relay query, publish, preconnect, and connection management helpers
+- BNOS record types and record ID utilities
+- Sync cursor, query window, access, and bootstrap helpers
+- BNOS Space migration utilities
 
 ## Usage
 
-### Authentication Utilities
+### Authentication
 
-The library includes robust utilities for handling Nostr keys and authentication snapshots.
-
-```typescript
-import { 
-  normalizePrivateKey, 
+```ts
+import {
+  createAuthSnapshotFromPrivateKey,
+  normalizePrivateKey,
   publicKeyToNpub,
-  createAuthSnapshotFromPrivateKey 
-} from '@bnos/core';
+} from "@bitos/bnos-core";
 
-// Normalize a private key (handles npub, nsec, or hex formats)
-const normalizedPrivKey = normalizePrivateKey('nsec1...');
+const normalized = normalizePrivateKey("nsec1...");
 
-// Convert a hex public key to an npub
-const npub = publicKeyToNpub('hex_public_key');
+console.log(normalized.pubkey);
+console.log(normalized.npub);
 
-// Create an auth snapshot
-const authSnapshot = createAuthSnapshotFromPrivateKey('nsec1...');
+const npub = publicKeyToNpub(normalized.pubkey);
+const snapshot = createAuthSnapshotFromPrivateKey(normalized.nsec);
 ```
 
-### Nostr Event Kinds
+### Event Kinds
 
-Standard Nostr event kinds and utility functions for identifying them.
+```ts
+import {
+  NOSTR_KINDS,
+  getKindName,
+  isReplaceableKind,
+} from "@bitos/bnos-core";
 
-```typescript
-import { NOSTR_KINDS, getKindName, isReplaceableKind } from '@bnos/core';
-
-console.log(NOSTR_KINDS.TEXT_NOTE); // 1
-
-console.log(getKindName(1)); // "TEXT_NOTE"
+console.log(NOSTR_KINDS.TEXT_NOTE);
+console.log(getKindName(NOSTR_KINDS.TEXT_NOTE));
 
 if (isReplaceableKind(10002)) {
-  // Handle replaceable event
+  // Handle replaceable Nostr metadata.
 }
+```
+
+### Signing Events
+
+```ts
+import { signNostrEvent } from "@bitos/bnos-core";
+
+const event = await signNostrEvent({
+  loginMethod: "nsec",
+  nsec: "nsec1...",
+  fallbackPubkey: "hex_public_key",
+  template: {
+    kind: 1,
+    content: "Hello from BNOS",
+    tags: [],
+    created_at: Math.floor(Date.now() / 1000),
+  },
+});
+```
+
+### BNOS Records
+
+```ts
+import {
+  createBnosRecord,
+  normalizeSyncStatus,
+  type BnosRecord,
+} from "@bitos/bnos-core";
+
+type ProductData = {
+  name: string;
+  price: number;
+};
+
+const record: BnosRecord<ProductData> = createBnosRecord("products", {
+  kind: 30078,
+  pubkey: "hex_public_key",
+  dTag: "product-001",
+  data: {
+    name: "Coffee",
+    price: 120,
+  },
+  raw: {
+    id: "event_id",
+    kind: 30078,
+    pubkey: "hex_public_key",
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [["d", "product-001"]],
+    content: "{}",
+    sig: "event_signature",
+  },
+  syncStatus: normalizeSyncStatus("new"),
+});
+```
+
+### Relays
+
+Relay helpers are designed for browser runtimes because they use browser WebSocket APIs through `nostr-tools`.
+
+```ts
+import {
+  normalizeRelayUrls,
+  preconnectRelays,
+  publishToRelays,
+  queryRelays,
+} from "@bitos/bnos-core";
+
+const relays = normalizeRelayUrls([
+  "wss://relay.damus.io",
+  "wss://nos.lol",
+]);
+
+await preconnectRelays(relays);
+
+const events = await queryRelays(relays, {
+  kinds: [1],
+  limit: 10,
+});
+
+await publishToRelays(events[0], relays);
+```
+
+## Import Paths
+
+The package exposes both a top-level entry point and focused subpath exports.
+
+```ts
+import { normalizePrivateKey } from "@bitos/bnos-core";
+import { normalizePrivateKey } from "@bitos/bnos-core/auth";
+import { NOSTR_KINDS } from "@bitos/bnos-core/events/kinds";
+import { queryRelays } from "@bitos/bnos-core/relays";
+import type { BnosRecord } from "@bitos/bnos-core/types";
+```
+
+Available subpaths:
+
+- `@bitos/bnos-core/auth`
+- `@bitos/bnos-core/events`
+- `@bitos/bnos-core/events/kinds`
+- `@bitos/bnos-core/migration`
+- `@bitos/bnos-core/relays`
+- `@bitos/bnos-core/sync`
+- `@bitos/bnos-core/types`
+
+## Development
+
+```bash
+npm install
+npm run build
+```
+
+The package is written in TypeScript and publishes compiled files from `dist`.
+
+## Publishing
+
+The package is configured for public npm publishing.
+
+```bash
+npm publish --access public
+```
+
+If your npm account requires two-factor authentication, include the current OTP code:
+
+```bash
+npm publish --access public --otp 123456
 ```
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for more details.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## Acknowledgments
 
-A special thanks to **BitDigo** for their continued contributions, sponsorship, and support in building the foundational architecture of the Bitcoin Network Operations System (BNOS).
+Special thanks to **BitDigo** for contributions, sponsorship, and support in building the foundational architecture of the Bitcoin Network Operations System.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE) for details.
