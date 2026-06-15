@@ -393,11 +393,13 @@ const slugify = (value: string, fallback: string) => {
 };
 
 const firstString = (...values: Array<string | undefined | null>) =>
-  values.find((value) => typeof value === "string" && value.trim().length > 0)?.trim();
+  values
+    .find((value) => typeof value === "string" && value.trim().length > 0)
+    ?.trim();
 
 const toTimestamp = (value: string | number | undefined, fallback: number) => {
   if (typeof value === "number" && Number.isFinite(value)) {
-    return value > 10_000_000_000 ? Math.floor(value) : Math.floor(value * 1000);
+    return value > 10000000000 ? Math.floor(value) : Math.floor(value * 1000);
   }
   if (typeof value === "string" && value.trim()) {
     const parsed = Date.parse(value);
@@ -408,7 +410,8 @@ const toTimestamp = (value: string | number | undefined, fallback: number) => {
 
 const segmentFromLegacyCustomer = (customer: LegacyBnosSpaceCustomer) => {
   if (customer.tier === "gold" || customer.tier === "platinum") return "vip";
-  if ((customer.visitCount ?? 0) > 0 || (customer.totalSpent ?? 0) > 0) return "regular";
+  if ((customer.visitCount ?? 0) > 0 || (customer.totalSpent ?? 0) > 0)
+    return "regular";
   return "new";
 };
 
@@ -460,18 +463,23 @@ const normalizePaymentMethod = (method?: string) => {
 
 const normalizePromotionType = (promotion: LegacyBnosSpacePromotion) => {
   if (promotion.type === "bogo") return "bogo";
-  if (promotion.type === "discount" && promotion.discountType === "percentage") {
+  if (
+    promotion.type === "discount" &&
+    promotion.discountType === "percentage"
+  ) {
     return "discount_percent";
   }
   if (promotion.type === "discount") return "discount_fixed";
   if (promotion.type === "tiered") return "spend_x_get_y";
-  if (promotion.type === "freebie" || promotion.type === "bundle") return "spend_x_get_y";
+  if (promotion.type === "freebie" || promotion.type === "bundle")
+    return "spend_x_get_y";
   return "discount_fixed";
 };
 
 const promotionValue = (promotion: LegacyBnosSpacePromotion) => {
   if (promotion.discountValue !== undefined) return promotion.discountValue;
-  if (promotion.rewardPercentage !== undefined) return promotion.rewardPercentage;
+  if (promotion.rewardPercentage !== undefined)
+    return promotion.rewardPercentage;
   if (promotion.rewardDiscount !== undefined) return promotion.rewardDiscount;
   return 0;
 };
@@ -508,7 +516,10 @@ const normalizeStaffRole = (role?: string) => {
 const staffPermissionStrings = (
   permissions?: LegacyBnosSpaceStaff["permissions"],
 ) => {
-  if (Array.isArray(permissions)) return permissions.filter((value): value is string => typeof value === "string");
+  if (Array.isArray(permissions))
+    return permissions.filter(
+      (value): value is string => typeof value === "string",
+    );
   if (!permissions || typeof permissions !== "object") return [];
   return Object.entries(permissions)
     .filter(([, value]) => Boolean(value))
@@ -516,7 +527,10 @@ const staffPermissionStrings = (
 };
 
 export const deriveBnosSpaceCompanyId = (
-  snapshot: Pick<BnosSpaceMigrationSnapshot, "pubkey" | "settings" | "shopConfig" | "companyId">,
+  snapshot: Pick<
+    BnosSpaceMigrationSnapshot,
+    "pubkey" | "settings" | "shopConfig" | "companyId"
+  >,
 ) => {
   if (snapshot.companyId) return slugify(snapshot.companyId, "store-settings");
   const name = firstString(
@@ -524,7 +538,10 @@ export const deriveBnosSpaceCompanyId = (
     snapshot.settings?.companyName,
     snapshot.shopConfig?.name,
   );
-  return slugify(name || `company-${snapshot.pubkey.slice(0, 12)}`, "store-settings");
+  return slugify(
+    name || `company-${snapshot.pubkey.slice(0, 12)}`,
+    "store-settings",
+  );
 };
 
 export const convertBnosSpaceSettings = (
@@ -552,7 +569,10 @@ export const convertBnosSpaceSettings = (
     shop?.language ||
     "en-US";
   const timezone =
-    settings?.general?.timezone || settings?.timezone || shop?.timezone || "Asia/Vientiane";
+    settings?.general?.timezone ||
+    settings?.timezone ||
+    shop?.timezone ||
+    "Asia/Vientiane";
   const marketplace = {
     ...settings?.marketplace,
     visibility: shop?.visibility ?? settings?.marketplace?.visibility,
@@ -561,15 +581,18 @@ export const convertBnosSpaceSettings = (
     marketplaceJoinedAt:
       shop?.marketplaceJoinedAt ?? settings?.marketplace?.marketplaceJoinedAt,
     marketplaceDescription:
-      shop?.marketplaceDescription ?? settings?.marketplace?.marketplaceDescription,
+      shop?.marketplaceDescription ??
+      settings?.marketplace?.marketplaceDescription,
     nip05: shop?.nip05 ?? settings?.marketplace?.nip05,
     lud16: shop?.lud16 ?? settings?.marketplace?.lud16,
     services: shop?.services ?? settings?.marketplace?.services,
     acceptsLightning:
       shop?.acceptsLightning ?? settings?.marketplace?.acceptsLightning,
-    acceptsBitcoin: shop?.acceptsBitcoin ?? settings?.marketplace?.acceptsBitcoin,
+    acceptsBitcoin:
+      shop?.acceptsBitcoin ?? settings?.marketplace?.acceptsBitcoin,
     tags: shop?.tags ?? settings?.marketplace?.tags,
-    platformTag: shop?.platformTag ?? settings?.marketplace?.platformTag ?? "bnos.space",
+    platformTag:
+      shop?.platformTag ?? settings?.marketplace?.platformTag ?? "bnos.space",
     geolocation: shop?.geolocation ?? settings?.marketplace?.geolocation,
     businessHours: shop?.businessHours ?? settings?.marketplace?.businessHours,
   };
@@ -584,26 +607,41 @@ export const convertBnosSpaceSettings = (
     currencySymbol: currency,
     taxRate: settings?.general?.taxRate ?? shop?.taxRate ?? 0,
     taxInclusive: false,
-    address:
-      firstString(settings?.general?.storeAddress, settings?.companyAddress, shop?.address)
-        ? {
-            line1: firstString(
-              settings?.general?.storeAddress,
-              settings?.companyAddress,
-              shop?.address,
-            ),
-          }
-        : undefined,
-    phone: firstString(settings?.general?.storePhone, settings?.companyPhone, shop?.phone),
-    email: firstString(settings?.general?.storeEmail, settings?.companyEmail, shop?.email),
-    receiptFooter: firstString(settings?.general?.receiptFooter, shop?.receiptFooter),
+    address: firstString(
+      settings?.general?.storeAddress,
+      settings?.companyAddress,
+      shop?.address,
+    )
+      ? {
+          line1: firstString(
+            settings?.general?.storeAddress,
+            settings?.companyAddress,
+            shop?.address,
+          ),
+        }
+      : undefined,
+    phone: firstString(
+      settings?.general?.storePhone,
+      settings?.companyPhone,
+      shop?.phone,
+    ),
+    email: firstString(
+      settings?.general?.storeEmail,
+      settings?.companyEmail,
+      shop?.email,
+    ),
+    receiptFooter: firstString(
+      settings?.general?.receiptFooter,
+      shop?.receiptFooter,
+    ),
     relays: settings?.relays,
     lightning: settings?.lightning,
     features: settings?.general?.enabledFeatures ?? shop?.enabledFeatures,
     locale,
     timezone,
     marketplace,
-    chatSettings: settings?.chatSettings ?? shop?.chatSettings ?? { enabled: false },
+    chatSettings: settings?.chatSettings ??
+      shop?.chatSettings ?? { enabled: false },
     legacy: {
       source: "bnos-space",
       migratedAt: new Date((snapshot.now ?? Date.now()) * 1000).toISOString(),
@@ -639,50 +677,53 @@ export const convertBnosSpaceBranches = (
   snapshot: BnosSpaceMigrationSnapshot,
 ): BnosSpaceMigrationDraft[] => {
   const companyId = deriveBnosSpaceCompanyId(snapshot);
-  return (snapshot.branches || []).filter((branch) => branch.id).map((branch) => {
-    const dTag = branch.id;
-    const data = {
-      id: dTag,
-      name: branch.name || branch.code || dTag,
-      code: branch.code || dTag,
-      storeId: companyId,
-      address: branch.address ? { line1: branch.address } : undefined,
-      managerPubkey: branch.nostrPubkey,
-      status: branch.status === "inactive" ? "inactive" : "active",
-      metadata: {
-        bolt12Offer: branch.bolt12Offer,
-        legacySource: "bnos-space",
-      },
-    };
+  return (snapshot.branches || [])
+    .filter((branch) => branch.id)
+    .map((branch) => {
+      const dTag = branch.id;
+      const data = {
+        id: dTag,
+        name: branch.name || branch.code || dTag,
+        code: branch.code || dTag,
+        storeId: companyId,
+        address: branch.address ? { line1: branch.address } : undefined,
+        managerPubkey: branch.nostrPubkey,
+        status: branch.status === "inactive" ? "inactive" : "active",
+        metadata: {
+          bolt12Offer: branch.bolt12Offer,
+          legacySource: "bnos-space",
+        },
+      };
 
-    return {
-      table: "branches" as const,
-      dTag,
-      companyId,
-      branchId: dTag,
-      data,
-      requiresEncryption: false,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.BRANCH,
-        tags: [
-          ["d", dTag],
-          ["c", companyId],
-          ["company", companyId],
-          ["b", dTag],
-          ["branch", dTag],
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "branches" as const,
+        dTag,
+        companyId,
+        branchId: dTag,
+        data,
+        requiresEncryption: false,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.BRANCH,
+          tags: [
+            ["d", dTag],
+            ["c", companyId],
+            ["company", companyId],
+            ["b", dTag],
+            ["branch", dTag],
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 const normalizeProductType = (productType?: string) => {
-  if (productType === "service" || productType === "digital") return productType;
+  if (productType === "service" || productType === "digital")
+    return productType;
   return "standard";
 };
 
@@ -690,164 +731,172 @@ export const convertBnosSpaceCategories = (
   snapshot: BnosSpaceMigrationSnapshot,
 ): BnosSpaceMigrationDraft[] => {
   const companyId = deriveBnosSpaceCompanyId(snapshot);
-  return (snapshot.categories || []).filter((category) => category.id).map((category) => {
-    const data = {
-      id: category.id,
-      name: category.name || category.id,
-      description: category.description,
-      icon: category.icon,
-      sortOrder: category.sortOrder ?? 0,
-      active: true,
-      metadata: {
-        legacySource: "bnos-space",
-        companyId,
-      },
-    };
+  return (snapshot.categories || [])
+    .filter((category) => category.id)
+    .map((category) => {
+      const data = {
+        id: category.id,
+        name: category.name || category.id,
+        description: category.description,
+        icon: category.icon,
+        sortOrder: category.sortOrder ?? 0,
+        active: true,
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+        },
+      };
 
-    return {
-      table: "categories" as const,
-      dTag: category.id,
-      companyId,
-      data,
-      requiresEncryption: false,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.CATEGORY,
-        tags: [
-          ["d", category.id],
-          ["c", companyId],
-          ["company", companyId],
-          ["name", data.name],
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "categories" as const,
+        dTag: category.id,
+        companyId,
+        data,
+        requiresEncryption: false,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.CATEGORY,
+          tags: [
+            ["d", category.id],
+            ["c", companyId],
+            ["company", companyId],
+            ["name", data.name],
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const convertBnosSpaceUnits = (
   snapshot: BnosSpaceMigrationSnapshot,
 ): BnosSpaceMigrationDraft[] => {
   const companyId = deriveBnosSpaceCompanyId(snapshot);
-  return (snapshot.units || []).filter((unit) => unit.id).map((unit) => {
-    const data = {
-      id: unit.id,
-      name: unit.name || unit.id,
-      symbol: unit.symbol || unit.id,
-      type: "custom",
-      metadata: {
-        legacySource: "bnos-space",
-        companyId,
-      },
-    };
+  return (snapshot.units || [])
+    .filter((unit) => unit.id)
+    .map((unit) => {
+      const data = {
+        id: unit.id,
+        name: unit.name || unit.id,
+        symbol: unit.symbol || unit.id,
+        type: "custom",
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+        },
+      };
 
-    return {
-      table: "units" as const,
-      dTag: unit.id,
-      companyId,
-      data,
-      requiresEncryption: false,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.UNIT,
-        tags: [
-          ["d", unit.id],
-          ["c", companyId],
-          ["company", companyId],
-          ["name", data.name],
-          ["symbol", data.symbol],
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "units" as const,
+        dTag: unit.id,
+        companyId,
+        data,
+        requiresEncryption: false,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.UNIT,
+          tags: [
+            ["d", unit.id],
+            ["c", companyId],
+            ["company", companyId],
+            ["name", data.name],
+            ["symbol", data.symbol],
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const convertBnosSpaceProducts = (
   snapshot: BnosSpaceMigrationSnapshot,
 ): BnosSpaceMigrationDraft[] => {
   const companyId = deriveBnosSpaceCompanyId(snapshot);
-  return (snapshot.products || []).filter((product) => product.id).map((product) => {
-    const visible = product.isPublic !== false;
-    const data = {
-      id: product.id,
-      name: product.name || product.sku || product.id,
-      description: product.description,
-      status: product.status === "inactive" ? "inactive" : "active",
-      categoryId: product.categoryId || "all",
-      images: product.images?.length
-        ? product.images
-        : product.image
-          ? [product.image]
-          : [],
-      pricing: {
-        price: product.price ?? 0,
-        costPrice: product.costPrice,
-        taxRate: product.taxRate,
-        taxInclusive: false,
-      },
-      unitId: product.unitId,
-      sku: product.sku,
-      barcode: product.barcode,
-      tags: product.tags || [],
-      available: product.status !== "inactive",
-      isPublic: visible,
-      visibility: visible ? "public" : "private",
-      trackInventory: product.trackStock ?? normalizeProductType(product.productType) === "standard",
-      inventory: {
-        lowStockThreshold: product.minStock,
-        defaultBranchStockId: product.branchId,
-      },
-      type: normalizeProductType(product.productType),
-      trackStock: product.trackStock,
-      metadata: {
-        legacySource: "bnos-space",
+  return (snapshot.products || [])
+    .filter((product) => product.id)
+    .map((product) => {
+      const visible = product.isPublic !== false;
+      const data = {
+        id: product.id,
+        name: product.name || product.sku || product.id,
+        description: product.description,
+        status: product.status === "inactive" ? "inactive" : "active",
+        categoryId: product.categoryId || "all",
+        images: product.images?.length
+          ? product.images
+          : product.image
+            ? [product.image]
+            : [],
+        pricing: {
+          price: product.price ?? 0,
+          costPrice: product.costPrice,
+          taxRate: product.taxRate,
+          taxInclusive: false,
+        },
+        unitId: product.unitId,
+        sku: product.sku,
+        barcode: product.barcode,
+        tags: product.tags || [],
+        available: product.status !== "inactive",
+        isPublic: visible,
+        visibility: visible ? "public" : "private",
+        trackInventory:
+          product.trackStock ??
+          normalizeProductType(product.productType) === "standard",
+        inventory: {
+          lowStockThreshold: product.minStock,
+          defaultBranchStockId: product.branchId,
+        },
+        type: normalizeProductType(product.productType),
+        trackStock: product.trackStock,
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+          branchId: product.branchId,
+          stock: product.stock,
+          original: product,
+        },
+      };
+
+      return {
+        table: "products" as const,
+        dTag: product.id,
         companyId,
         branchId: product.branchId,
-        stock: product.stock,
-        original: product,
-      },
-    };
-
-    return {
-      table: "products" as const,
-      dTag: product.id,
-      companyId,
-      branchId: product.branchId,
-      data,
-      requiresEncryption: !visible,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.PRODUCT,
-        tags: [
-          ["d", product.id],
-          ["c", companyId],
-          ["company", companyId],
-          ...(product.branchId
-            ? [
-                ["b", product.branchId],
-                ["branch", product.branchId],
-              ]
-            : []),
-          ["name", data.name],
-          ...(product.sku ? [["sku", product.sku]] : []),
-          ["category", data.categoryId],
-          ["status", data.status],
-          ["public", visible ? "true" : "false"],
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+        data,
+        requiresEncryption: !visible,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.PRODUCT,
+          tags: [
+            ["d", product.id],
+            ["c", companyId],
+            ["company", companyId],
+            ...(product.branchId
+              ? [
+                  ["b", product.branchId],
+                  ["branch", product.branchId],
+                ]
+              : []),
+            ["name", data.name],
+            ...(product.sku ? [["sku", product.sku]] : []),
+            ["category", data.categoryId],
+            ["status", data.status],
+            ["public", visible ? "true" : "false"],
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const convertBnosSpaceCustomers = (
@@ -856,75 +905,81 @@ export const convertBnosSpaceCustomers = (
   const companyId = deriveBnosSpaceCompanyId(snapshot);
   const fallbackMs = (snapshot.now ?? Math.floor(Date.now() / 1000)) * 1000;
 
-  return (snapshot.customers || []).filter((customer) => customer.id).map((customer) => {
-    const createdAt = toTimestamp(customer.joinedAt, fallbackMs);
-    const updatedAt = toTimestamp(customer.lastVisit, createdAt);
-    const totalOrders = customer.totalOrders ?? customer.visitCount ?? 0;
-    const totalSpend = customer.totalSpent ?? 0;
-    const customFields = {
-      lud16: customer.lud16,
-      cardUid: customer.cardUid,
-      defaultPaymentTermId: customer.defaultPaymentTermId,
-      creditLimit: customer.creditLimit,
-      currentBalance: customer.currentBalance,
-    };
-    const data = {
-      id: customer.id,
-      name:
-        firstString(customer.name, customer.phone, customer.email, customer.nostrPubkey) ||
-        customer.id,
-      email: customer.email,
-      phone: customer.phone,
-      pubkey: customer.nostrPubkey,
-      address: customer.address,
-      segment: segmentFromLegacyCustomer(customer),
-      loyaltyPoints: customer.points ?? 0,
-      membershipTierId: customer.tier,
-      totalSpend,
-      totalOrders,
-      averageOrderValue: totalOrders > 0 ? totalSpend / totalOrders : 0,
-      firstOrderAt: createdAt,
-      lastOrderAt: updatedAt,
-      notes: customer.notes ? [customer.notes] : [],
-      tags: customer.tags || [],
-      customFields,
-      metadata: {
-        legacySource: "bnos-space",
-        companyId,
-        tier: customer.tier,
-        visitCount: customer.visitCount ?? 0,
-        joinedAt: customer.joinedAt,
-        lastVisit: customer.lastVisit,
-        zapRewards: customer.zapRewards || [],
-        original: customer,
-      },
-      active: true,
-      createdAt,
-      updatedAt,
-    };
+  return (snapshot.customers || [])
+    .filter((customer) => customer.id)
+    .map((customer) => {
+      const createdAt = toTimestamp(customer.joinedAt, fallbackMs);
+      const updatedAt = toTimestamp(customer.lastVisit, createdAt);
+      const totalOrders = customer.totalOrders ?? customer.visitCount ?? 0;
+      const totalSpend = customer.totalSpent ?? 0;
+      const customFields = {
+        lud16: customer.lud16,
+        cardUid: customer.cardUid,
+        defaultPaymentTermId: customer.defaultPaymentTermId,
+        creditLimit: customer.creditLimit,
+        currentBalance: customer.currentBalance,
+      };
+      const data = {
+        id: customer.id,
+        name:
+          firstString(
+            customer.name,
+            customer.phone,
+            customer.email,
+            customer.nostrPubkey,
+          ) || customer.id,
+        email: customer.email,
+        phone: customer.phone,
+        pubkey: customer.nostrPubkey,
+        address: customer.address,
+        segment: segmentFromLegacyCustomer(customer),
+        loyaltyPoints: customer.points ?? 0,
+        membershipTierId: customer.tier,
+        totalSpend,
+        totalOrders,
+        averageOrderValue: totalOrders > 0 ? totalSpend / totalOrders : 0,
+        firstOrderAt: createdAt,
+        lastOrderAt: updatedAt,
+        notes: customer.notes ? [customer.notes] : [],
+        tags: customer.tags || [],
+        customFields,
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+          tier: customer.tier,
+          visitCount: customer.visitCount ?? 0,
+          joinedAt: customer.joinedAt,
+          lastVisit: customer.lastVisit,
+          zapRewards: customer.zapRewards || [],
+          original: customer,
+        },
+        active: true,
+        createdAt,
+        updatedAt,
+      };
 
-    return {
-      table: "customers" as const,
-      dTag: customer.id,
-      companyId,
-      data,
-      requiresEncryption: true,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.CUSTOMER,
-        tags: [
-          ["d", customer.id],
-          ["c", companyId],
-          ["company", companyId],
-          ...(customer.nostrPubkey ? [["p", customer.nostrPubkey]] : []),
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "customers" as const,
+        dTag: customer.id,
+        companyId,
+        data,
+        requiresEncryption: true,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.CUSTOMER,
+          tags: [
+            ["d", customer.id],
+            ["c", companyId],
+            ["company", companyId],
+            ...(customer.nostrPubkey ? [["p", customer.nostrPubkey]] : []),
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const convertBnosSpaceOrders = (
@@ -932,185 +987,219 @@ export const convertBnosSpaceOrders = (
 ): BnosSpaceMigrationDraft[] => {
   const companyId = deriveBnosSpaceCompanyId(snapshot);
 
-  return (snapshot.orders || []).filter((order) => order.id).flatMap((order) => {
-    const createdAt = toTimestamp(order.date, (snapshot.now ?? Math.floor(Date.now() / 1000)) * 1000);
-    const updatedAt = toTimestamp(order.updatedAt, createdAt);
-    const subtotal = (order.items || []).reduce(
-      (sum, item) => sum + (item.total ?? (item.price ?? 0) * (item.quantity ?? 0)),
-      0,
-    );
-    const status = normalizeOrderStatus(order.status, order.kitchenStatus);
-    const paymentMethod = normalizePaymentMethod(order.paymentMethod);
-    const branchId = order.branch || snapshot.currentBranchId || undefined;
-    const orderData = {
-      id: order.id,
-      orderNumber: order.orderNumber ?? 0,
-      type: normalizeOrderType(order.orderType),
-      status,
-      items: (order.items || []).map((item, index) => ({
-        id: item.id || `${order.id}-item-${index + 1}`,
-        productId: item.productId || item.product?.id || item.id || `item-${index + 1}`,
-        productName: item.product?.name || item.productId || item.id || `Item ${index + 1}`,
-        variantId: item.selectedVariant?.id,
-        variantName: item.selectedVariant?.name,
-        quantity: item.quantity ?? 1,
-        unitPrice: item.price ?? 0,
-        lineTotal: item.total ?? (item.price ?? 0) * (item.quantity ?? 1),
-        modifiers: item.selectedModifiers?.map((modifier) => ({
-          groupId: modifier.groupId || "",
-          modifierId: modifier.modifierId || modifier.id || modifier.name || "",
-          name: modifier.name || modifier.modifierId || modifier.id || "",
-          priceAdjustment: modifier.priceAdjustment ?? modifier.price ?? 0,
-          quantity: modifier.quantity ?? 1,
+  return (snapshot.orders || [])
+    .filter((order) => order.id)
+    .flatMap((order) => {
+      const createdAt = toTimestamp(
+        order.date,
+        (snapshot.now ?? Math.floor(Date.now() / 1000)) * 1000,
+      );
+      const updatedAt = toTimestamp(order.updatedAt, createdAt);
+      const subtotal = (order.items || []).reduce(
+        (sum, item) =>
+          sum + (item.total ?? (item.price ?? 0) * (item.quantity ?? 0)),
+        0,
+      );
+      const status = normalizeOrderStatus(order.status, order.kitchenStatus);
+      const paymentMethod = normalizePaymentMethod(order.paymentMethod);
+      const branchId = order.branch || snapshot.currentBranchId || undefined;
+      const orderData = {
+        id: order.id,
+        orderNumber: order.orderNumber ?? 0,
+        type: normalizeOrderType(order.orderType),
+        status,
+        items: (order.items || []).map((item, index) => ({
+          id: item.id || `${order.id}-item-${index + 1}`,
+          productId:
+            item.productId ||
+            item.product?.id ||
+            item.id ||
+            `item-${index + 1}`,
+          productName:
+            item.product?.name ||
+            item.productId ||
+            item.id ||
+            `Item ${index + 1}`,
+          variantId: item.selectedVariant?.id,
+          variantName: item.selectedVariant?.name,
+          quantity: item.quantity ?? 1,
+          unitPrice: item.price ?? 0,
+          lineTotal: item.total ?? (item.price ?? 0) * (item.quantity ?? 1),
+          modifiers: item.selectedModifiers?.map((modifier) => ({
+            groupId: modifier.groupId || "",
+            modifierId:
+              modifier.modifierId || modifier.id || modifier.name || "",
+            name: modifier.name || modifier.modifierId || modifier.id || "",
+            priceAdjustment: modifier.priceAdjustment ?? modifier.price ?? 0,
+            quantity: modifier.quantity ?? 1,
+          })),
+          notes: item.notes,
         })),
-        notes: item.notes,
-      })),
-      totals: {
-        subtotal,
-        discountAmount: order.discount ?? 0,
-        taxAmount: order.tax ?? 0,
-        total: order.total ?? subtotal,
-        currency: order.currency || "LAK",
-      },
-      discount: order.discount
-        ? {
-            type: "fixed",
-            value: order.discount,
-            amount: order.discount,
-          }
-        : undefined,
-      customerId: order.customerPubkey ? undefined : order.customer,
-      customerPubkey: order.customerPubkey,
-      customerName: order.customer,
-      cashierPubkey: snapshot.pubkey,
-      branchId,
-      tableId: order.tableNumber,
-      notes: order.notes,
-      payments: order.paymentMethod
-        ? [
-            {
-              id: order.paymentProof?.id || `payment-${order.id}`,
-              method: paymentMethod,
-              amount: order.paymentProof?.amount ?? order.total ?? subtotal,
-              status: normalizePaymentStatus(order.paymentProof?.isOffline ? "offline_pending" : order.status),
-            },
-          ]
-        : [],
-      createdAt,
-      updatedAt,
-      completedAt: status === "completed" ? updatedAt : undefined,
-      tags: order.tags || [],
-      metadata: {
-        legacySource: "bnos-space",
-        companyId,
-        code: order.code,
-        totalSats: order.totalSats,
-        tip: order.tip,
-        appliedPromotions: order.appliedPromotions,
-        loyaltyPointsEarned: order.loyaltyPointsEarned,
-        eReceiptId: order.eReceiptId,
-        isOffline: order.isOffline,
-        orderType: order.orderType,
-        customerEmail: order.customerEmail,
-        customerPhone: order.customerPhone,
-        deliveryAddress: order.deliveryAddress,
-        scheduledTime: order.scheduledTime,
-        kitchenStatus: order.kitchenStatus,
-        kitchenNotes: order.kitchenNotes,
-        preparedAt: order.preparedAt,
-        servedAt: order.servedAt,
-        priority: order.priority,
-        assignedStaff: order.assignedStaff,
-        shippingInfo: order.shippingInfo,
-        customFields: order.customFields,
-        fulfillment: order.fulfillment,
-        original: order,
-      },
-    };
-
-    const orderDraft: BnosSpaceMigrationDraft = {
-      table: "orders",
-      dTag: order.id,
-      companyId,
-      branchId,
-      data: orderData,
-      requiresEncryption: true,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.ORDER,
-        tags: [
-          ["d", order.id],
-          ["c", companyId],
-          ["company", companyId],
-          ...(branchId ? [["b", branchId], ["branch", branchId]] : []),
-          ["status", orderData.status],
-          ["method", paymentMethod],
-          ["amount", String(orderData.totals.total)],
-          ...(order.customerPubkey ? [["p", order.customerPubkey]] : []),
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(orderData),
-      },
-    };
-
-    const paymentAmount = order.paymentProof?.amount ?? order.total ?? subtotal;
-    const paymentDraft: BnosSpaceMigrationDraft | null = order.paymentMethod
-      ? {
-          table: "payments",
-          dTag: order.paymentProof?.id || `payment-${order.id}`,
+        totals: {
+          subtotal,
+          discountAmount: order.discount ?? 0,
+          taxAmount: order.tax ?? 0,
+          total: order.total ?? subtotal,
+          currency: order.currency || "LAK",
+        },
+        discount: order.discount
+          ? {
+              type: "fixed",
+              value: order.discount,
+              amount: order.discount,
+            }
+          : undefined,
+        customerId: order.customerPubkey ? undefined : order.customer,
+        customerPubkey: order.customerPubkey,
+        customerName: order.customer,
+        cashierPubkey: snapshot.pubkey,
+        branchId,
+        tableId: order.tableNumber,
+        notes: order.notes,
+        payments: order.paymentMethod
+          ? [
+              {
+                id: order.paymentProof?.id || `payment-${order.id}`,
+                method: paymentMethod,
+                amount: order.paymentProof?.amount ?? order.total ?? subtotal,
+                status: normalizePaymentStatus(
+                  order.paymentProof?.isOffline
+                    ? "offline_pending"
+                    : order.status,
+                ),
+              },
+            ]
+          : [],
+        createdAt,
+        updatedAt,
+        completedAt: status === "completed" ? updatedAt : undefined,
+        tags: order.tags || [],
+        metadata: {
+          legacySource: "bnos-space",
           companyId,
-          branchId,
-          data: {
-            id: order.paymentProof?.id || `payment-${order.id}`,
-            orderId: order.id,
-            method: paymentMethod,
-            status: normalizePaymentStatus(order.paymentProof?.isOffline ? "offline_pending" : order.status),
-            amount: paymentAmount,
-            currency: order.currency || "LAK",
-            paymentHash: order.paymentProof?.paymentHash,
-            preimage: order.paymentProof?.preimage,
-            paidAt: toTimestamp(order.paymentProof?.receivedAt, updatedAt),
-            cashierPubkey: snapshot.pubkey,
+          code: order.code,
+          totalSats: order.totalSats,
+          tip: order.tip,
+          appliedPromotions: order.appliedPromotions,
+          loyaltyPointsEarned: order.loyaltyPointsEarned,
+          eReceiptId: order.eReceiptId,
+          isOffline: order.isOffline,
+          orderType: order.orderType,
+          customerEmail: order.customerEmail,
+          customerPhone: order.customerPhone,
+          deliveryAddress: order.deliveryAddress,
+          scheduledTime: order.scheduledTime,
+          kitchenStatus: order.kitchenStatus,
+          kitchenNotes: order.kitchenNotes,
+          preparedAt: order.preparedAt,
+          servedAt: order.servedAt,
+          priority: order.priority,
+          assignedStaff: order.assignedStaff,
+          shippingInfo: order.shippingInfo,
+          customFields: order.customFields,
+          fulfillment: order.fulfillment,
+          original: order,
+        },
+      };
+
+      const orderDraft: BnosSpaceMigrationDraft = {
+        table: "orders",
+        dTag: order.id,
+        companyId,
+        branchId,
+        data: orderData,
+        requiresEncryption: true,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.ORDER,
+          tags: [
+            ["d", order.id],
+            ["c", companyId],
+            ["company", companyId],
+            ...(branchId
+              ? [
+                  ["b", branchId],
+                  ["branch", branchId],
+                ]
+              : []),
+            ["status", orderData.status],
+            ["method", paymentMethod],
+            ["amount", String(orderData.totals.total)],
+            ...(order.customerPubkey ? [["p", order.customerPubkey]] : []),
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(orderData),
+        },
+      };
+
+      const paymentAmount =
+        order.paymentProof?.amount ?? order.total ?? subtotal;
+      const paymentDraft: BnosSpaceMigrationDraft | null = order.paymentMethod
+        ? {
+            table: "payments",
+            dTag: order.paymentProof?.id || `payment-${order.id}`,
+            companyId,
             branchId,
-            metadata: {
-              legacySource: "bnos-space",
-              companyId,
-              totalSats: order.totalSats,
-              proof: order.paymentProof,
-              originalOrder: order,
+            data: {
+              id: order.paymentProof?.id || `payment-${order.id}`,
+              orderId: order.id,
+              method: paymentMethod,
+              status: normalizePaymentStatus(
+                order.paymentProof?.isOffline
+                  ? "offline_pending"
+                  : order.status,
+              ),
+              amount: paymentAmount,
+              currency: order.currency || "LAK",
+              paymentHash: order.paymentProof?.paymentHash,
+              preimage: order.paymentProof?.preimage,
+              paidAt: toTimestamp(order.paymentProof?.receivedAt, updatedAt),
+              cashierPubkey: snapshot.pubkey,
+              branchId,
+              metadata: {
+                legacySource: "bnos-space",
+                companyId,
+                totalSats: order.totalSats,
+                proof: order.paymentProof,
+                originalOrder: order,
+              },
             },
-          },
-          requiresEncryption: true,
-          event: {
-            pubkey: snapshot.pubkey,
-            created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-            kind: NOSTR_KINDS.PAYMENT,
-            tags: [
-              ["d", order.paymentProof?.id || `payment-${order.id}`],
-              ["a", `${NOSTR_KINDS.ORDER}:${snapshot.pubkey}:${order.id}`],
-              ["order", order.id],
-              ["c", companyId],
-              ["company", companyId],
-              ...(branchId ? [["b", branchId], ["branch", branchId]] : []),
-              ["method", paymentMethod],
-              ["status", normalizePaymentStatus(order.status)],
-              ["amount", String(paymentAmount)],
-              ["client", "bnos-space"],
-              ["legacy", "bnos-space:v1"],
-            ],
-            content: "",
-          },
-        }
-      : null;
+            requiresEncryption: true,
+            event: {
+              pubkey: snapshot.pubkey,
+              created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+              kind: NOSTR_KINDS.PAYMENT,
+              tags: [
+                ["d", order.paymentProof?.id || `payment-${order.id}`],
+                ["a", `${NOSTR_KINDS.ORDER}:${snapshot.pubkey}:${order.id}`],
+                ["order", order.id],
+                ["c", companyId],
+                ["company", companyId],
+                ...(branchId
+                  ? [
+                      ["b", branchId],
+                      ["branch", branchId],
+                    ]
+                  : []),
+                ["method", paymentMethod],
+                ["status", normalizePaymentStatus(order.status)],
+                ["amount", String(paymentAmount)],
+                ["client", "bnos-space"],
+                ["legacy", "bnos-space:v1"],
+              ],
+              content: "",
+            },
+          }
+        : null;
 
-    if (paymentDraft) {
-      paymentDraft.event.content = JSON.stringify(paymentDraft.data);
-    }
+      if (paymentDraft) {
+        paymentDraft.event.content = JSON.stringify(paymentDraft.data);
+      }
 
-    return paymentDraft ? [orderDraft, paymentDraft] : [orderDraft];
-  });
+      return paymentDraft ? [orderDraft, paymentDraft] : [orderDraft];
+    });
 };
 
 export const convertBnosSpacePromotions = (
@@ -1119,88 +1208,94 @@ export const convertBnosSpacePromotions = (
   const companyId = deriveBnosSpaceCompanyId(snapshot);
   const fallbackMs = (snapshot.now ?? Math.floor(Date.now() / 1000)) * 1000;
 
-  return (snapshot.promotions || []).filter((promotion) => promotion.id).map((promotion) => {
-    const createdAt = toTimestamp(promotion.createdAt, fallbackMs);
-    const data = {
-      id: promotion.id,
-      name: promotion.name || promotion.id,
-      description: promotion.description,
-      type: normalizePromotionType(promotion),
-      value: promotionValue(promotion),
-      minimumSpend: promotion.minOrderValue,
-      buyQuantity: promotion.triggerQuantity,
-      getQuantity: promotion.rewardQuantity,
-      productIds: promotion.triggerProductIds?.length
-        ? promotion.triggerProductIds
-        : promotion.rewardProductIds,
-      categoryIds: promotion.triggerCategoryIds,
-      active: promotion.status === "active",
-      maxUsage: promotion.maxUsesTotal ?? 0,
-      currentUsage: promotion.usageCount ?? 0,
-      validFrom: promotion.startDate ? toTimestamp(promotion.startDate, createdAt) : undefined,
-      validUntil: promotion.endDate ? toTimestamp(promotion.endDate, createdAt) : undefined,
-      timeRestrictions:
-        promotion.daysOfWeek || promotion.startTime || promotion.endTime
-          ? {
-              daysOfWeek: promotion.daysOfWeek,
-              startTime: promotion.startTime,
-              endTime: promotion.endTime,
-            }
+  return (snapshot.promotions || [])
+    .filter((promotion) => promotion.id)
+    .map((promotion) => {
+      const createdAt = toTimestamp(promotion.createdAt, fallbackMs);
+      const data = {
+        id: promotion.id,
+        name: promotion.name || promotion.id,
+        description: promotion.description,
+        type: normalizePromotionType(promotion),
+        value: promotionValue(promotion),
+        minimumSpend: promotion.minOrderValue,
+        buyQuantity: promotion.triggerQuantity,
+        getQuantity: promotion.rewardQuantity,
+        productIds: promotion.triggerProductIds?.length
+          ? promotion.triggerProductIds
+          : promotion.rewardProductIds,
+        categoryIds: promotion.triggerCategoryIds,
+        active: promotion.status === "active",
+        maxUsage: promotion.maxUsesTotal ?? 0,
+        currentUsage: promotion.usageCount ?? 0,
+        validFrom: promotion.startDate
+          ? toTimestamp(promotion.startDate, createdAt)
           : undefined,
-      createdAt,
-      metadata: {
-        legacySource: "bnos-space",
-        companyId,
-        status: promotion.status,
-        scope: promotion.scope,
-        triggerProductIds: promotion.triggerProductIds || [],
-        triggerCategoryIds: promotion.triggerCategoryIds || [],
-        discountType: promotion.discountType,
-        tiers: promotion.tiers || [],
-        rewardType: promotion.rewardType,
-        rewardProductIds: promotion.rewardProductIds || [],
-        minQuantity: promotion.minQuantity,
-        customerTiers: promotion.customerTiers || [],
-        firstOrderOnly: promotion.firstOrderOnly,
-        maxItemsAffected: promotion.maxItemsAffected,
-        maxUsesPerOrder: promotion.maxUsesPerOrder,
-        maxUsesPerCustomer: promotion.maxUsesPerCustomer,
-        stackable: promotion.stackable,
-        excludePromotionIds: promotion.excludePromotionIds || [],
-        priority: promotion.priority ?? 0,
-        badgeText: promotion.badgeText,
-        badgeColor: promotion.badgeColor,
-        highlightOnPOS: promotion.highlightOnPOS,
-        updatedAt: promotion.updatedAt,
-        createdBy: promotion.createdBy,
-        original: promotion,
-      },
-    };
+        validUntil: promotion.endDate
+          ? toTimestamp(promotion.endDate, createdAt)
+          : undefined,
+        timeRestrictions:
+          promotion.daysOfWeek || promotion.startTime || promotion.endTime
+            ? {
+                daysOfWeek: promotion.daysOfWeek,
+                startTime: promotion.startTime,
+                endTime: promotion.endTime,
+              }
+            : undefined,
+        createdAt,
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+          status: promotion.status,
+          scope: promotion.scope,
+          triggerProductIds: promotion.triggerProductIds || [],
+          triggerCategoryIds: promotion.triggerCategoryIds || [],
+          discountType: promotion.discountType,
+          tiers: promotion.tiers || [],
+          rewardType: promotion.rewardType,
+          rewardProductIds: promotion.rewardProductIds || [],
+          minQuantity: promotion.minQuantity,
+          customerTiers: promotion.customerTiers || [],
+          firstOrderOnly: promotion.firstOrderOnly,
+          maxItemsAffected: promotion.maxItemsAffected,
+          maxUsesPerOrder: promotion.maxUsesPerOrder,
+          maxUsesPerCustomer: promotion.maxUsesPerCustomer,
+          stackable: promotion.stackable,
+          excludePromotionIds: promotion.excludePromotionIds || [],
+          priority: promotion.priority ?? 0,
+          badgeText: promotion.badgeText,
+          badgeColor: promotion.badgeColor,
+          highlightOnPOS: promotion.highlightOnPOS,
+          updatedAt: promotion.updatedAt,
+          createdBy: promotion.createdBy,
+          original: promotion,
+        },
+      };
 
-    return {
-      table: "promotions" as const,
-      dTag: promotion.id,
-      companyId,
-      data,
-      requiresEncryption: true,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.PROMOTION,
-        tags: [
-          ["d", promotion.id],
-          ["c", companyId],
-          ["company", companyId],
-          ["type", data.type],
-          ["status", data.active ? "active" : promotion.status || "inactive"],
-          ["name", data.name],
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "promotions" as const,
+        dTag: promotion.id,
+        companyId,
+        data,
+        requiresEncryption: true,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.PROMOTION,
+          tags: [
+            ["d", promotion.id],
+            ["c", companyId],
+            ["company", companyId],
+            ["type", data.type],
+            ["status", data.active ? "active" : promotion.status || "inactive"],
+            ["name", data.name],
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const convertBnosSpaceStockAdjustments = (
@@ -1214,8 +1309,9 @@ export const convertBnosSpaceStockAdjustments = (
     .map((adjustment) => {
       const quantity =
         adjustment.adjustment ??
-        ((adjustment.newStock ?? 0) - (adjustment.previousStock ?? 0));
-      const branchId = adjustment.branchId || snapshot.currentBranchId || undefined;
+        (adjustment.newStock ?? 0) - (adjustment.previousStock ?? 0);
+      const branchId =
+        adjustment.branchId || snapshot.currentBranchId || undefined;
       const data = {
         id: adjustment.id,
         type: quantity >= 0 ? "increase" : "decrease",
@@ -1223,7 +1319,9 @@ export const convertBnosSpaceStockAdjustments = (
         productId: adjustment.productId,
         quantity,
         previousStock: adjustment.previousStock ?? 0,
-        newStock: adjustment.newStock ?? Math.max(0, (adjustment.previousStock ?? 0) + quantity),
+        newStock:
+          adjustment.newStock ??
+          Math.max(0, (adjustment.previousStock ?? 0) + quantity),
         referenceType: "manual",
         notes: adjustment.notes,
         branchId,
@@ -1255,7 +1353,12 @@ export const convertBnosSpaceStockAdjustments = (
             ["d", adjustment.id],
             ["c", companyId],
             ["company", companyId],
-            ...(branchId ? [["b", branchId], ["branch", branchId]] : []),
+            ...(branchId
+              ? [
+                  ["b", branchId],
+                  ["branch", branchId],
+                ]
+              : []),
             ["product", adjustment.productId],
             ["type", data.type],
             ["reason", data.reason],
@@ -1274,96 +1377,99 @@ export const convertBnosSpaceStaff = (
   const companyId = deriveBnosSpaceCompanyId(snapshot);
   const fallbackMs = (snapshot.now ?? Math.floor(Date.now() / 1000)) * 1000;
 
-  return (snapshot.staff || []).filter((staff) => staff.id && staff.name).map((staff) => {
-    const branchIds = [
-      ...new Set(
-        [
-          ...(staff.branchIds || []),
-          ...(staff.branchId ? [staff.branchId] : []),
-        ].filter(Boolean),
-      ),
-    ];
-    const createdAt = toTimestamp(staff.createdAt, fallbackMs);
-    const status = staff.deletedAt || staff.revokedAt
-      ? "terminated"
-      : staff.isActive === false
-        ? "inactive"
-        : "active";
-    const data = {
-      id: staff.id,
-      name: staff.name,
-      displayName: staff.name,
-      email: staff.email,
-      phone: staff.phone,
-      avatar: staff.avatar,
-      pubkey: staff.pubkeyHex || snapshot.pubkey,
-      npub: staff.npub,
-      companyId,
-      companyName:
-        firstString(
-          snapshot.settings?.general?.storeName,
-          snapshot.settings?.companyName,
-          snapshot.shopConfig?.name,
-        ) || companyId,
-      companyCode: companyId,
-      role: normalizeStaffRole(staff.role),
-      customPermissions: staffPermissionStrings(staff.permissions),
-      branchIds,
-      status,
-      employeeCode: staff.id,
-      pinHash: staff.pin ? "__migrated_encrypted__" : undefined,
-      createdAt,
-      updatedAt: toTimestamp(staff.updatedAt, createdAt),
-      metadata: {
-        legacySource: "bnos-space",
+  return (snapshot.staff || [])
+    .filter((staff) => staff.id && staff.name)
+    .map((staff) => {
+      const branchIds = [
+        ...new Set(
+          [
+            ...(staff.branchIds || []),
+            ...(staff.branchId ? [staff.branchId] : []),
+          ].filter(Boolean),
+        ),
+      ];
+      const createdAt = toTimestamp(staff.createdAt, fallbackMs);
+      const status =
+        staff.deletedAt || staff.revokedAt
+          ? "terminated"
+          : staff.isActive === false
+            ? "inactive"
+            : "active";
+      const data = {
+        id: staff.id,
+        name: staff.name,
+        displayName: staff.name,
+        email: staff.email,
+        phone: staff.phone,
+        avatar: staff.avatar,
+        pubkey: staff.pubkeyHex || snapshot.pubkey,
+        npub: staff.npub,
         companyId,
-        authMethod: staff.authMethod,
-        permissionGrantId: staff.permissionGrantId,
-        grantedBy: staff.grantedBy,
-        grantedAt: staff.grantedAt,
-        expiresAt: staff.expiresAt,
-        revokedAt: staff.revokedAt,
-        revocationReason: staff.revocationReason,
-        failedLoginAttempts: staff.failedLoginAttempts,
-        lockedUntil: staff.lockedUntil,
-        mustChangePassword: staff.mustChangePassword,
-        lastLoginAt: staff.lastLoginAt,
-        deletedAt: staff.deletedAt,
-        nostrEventId: staff.nostrEventId,
-        synced: staff.synced,
-        original: staff,
-      },
-    };
+        companyName:
+          firstString(
+            snapshot.settings?.general?.storeName,
+            snapshot.settings?.companyName,
+            snapshot.shopConfig?.name,
+          ) || companyId,
+        companyCode: companyId,
+        role: normalizeStaffRole(staff.role),
+        customPermissions: staffPermissionStrings(staff.permissions),
+        branchIds,
+        status,
+        employeeCode: staff.id,
+        pinHash: staff.pin ? "__migrated_encrypted__" : undefined,
+        createdAt,
+        updatedAt: toTimestamp(staff.updatedAt, createdAt),
+        metadata: {
+          legacySource: "bnos-space",
+          companyId,
+          authMethod: staff.authMethod,
+          permissionGrantId: staff.permissionGrantId,
+          grantedBy: staff.grantedBy,
+          grantedAt: staff.grantedAt,
+          expiresAt: staff.expiresAt,
+          revokedAt: staff.revokedAt,
+          revocationReason: staff.revocationReason,
+          failedLoginAttempts: staff.failedLoginAttempts,
+          lockedUntil: staff.lockedUntil,
+          mustChangePassword: staff.mustChangePassword,
+          lastLoginAt: staff.lastLoginAt,
+          deletedAt: staff.deletedAt,
+          nostrEventId: staff.nostrEventId,
+          synced: staff.synced,
+          original: staff,
+        },
+      };
 
-    return {
-      table: "staff" as const,
-      dTag: staff.id,
-      companyId,
-      branchId: branchIds[0],
-      data,
-      requiresEncryption: true,
-      event: {
-        pubkey: snapshot.pubkey,
-        created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
-        kind: NOSTR_KINDS.STAFF_MEMBER,
-        tags: [
-          ["d", staff.id],
-          ["c", companyId],
-          ["company", companyId],
-          ["role", data.role],
-          ["status", status],
-          ...(staff.pubkeyHex ? [["p", staff.pubkeyHex]] : []),
-          ...branchIds.flatMap((branchId) => [
-            ["b", branchId],
-            ["branch", branchId],
-          ]),
-          ["client", "bnos-space"],
-          ["legacy", "bnos-space:v1"],
-        ],
-        content: JSON.stringify(data),
-      },
-    };
-  });
+      return {
+        table: "staff" as const,
+        dTag: staff.id,
+        companyId,
+        branchId: branchIds[0],
+        data,
+        requiresEncryption: true,
+        event: {
+          pubkey: snapshot.pubkey,
+          created_at: snapshot.now ?? Math.floor(Date.now() / 1000),
+          kind: NOSTR_KINDS.STAFF_MEMBER,
+          tags: [
+            ["d", staff.id],
+            ["c", companyId],
+            ["company", companyId],
+            ["role", data.role],
+            ["status", status],
+            ...(staff.pubkeyHex ? [["p", staff.pubkeyHex]] : []),
+            ...branchIds.flatMap((branchId) => [
+              ["b", branchId],
+              ["branch", branchId],
+            ]),
+            ["client", "bnos-space"],
+            ["legacy", "bnos-space:v1"],
+          ],
+          content: JSON.stringify(data),
+        },
+      };
+    });
 };
 
 export const createBnosSpaceSettingsMigrationDrafts = (

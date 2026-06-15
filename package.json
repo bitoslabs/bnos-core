@@ -1,6 +1,6 @@
 {
   "name": "@bitos/bnos-core",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Core library for the Bitcoin Network Operations System (BNOS)",
   "type": "module",
   "files": [
