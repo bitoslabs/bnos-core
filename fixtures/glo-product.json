@@ -1,0 +1,57 @@
+{
+  "kind": 30100,
+  "created_at": 1700000000,
+  "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tags": [
+    [
+      "d",
+      "org.bitos.glo:v1:catalog.product:coffee-001"
+    ],
+    [
+      "L",
+      "org.bitos.glo"
+    ],
+    [
+      "l",
+      "catalog.product",
+      "org.bitos.glo"
+    ],
+    [
+      "t",
+      "glo:type:catalog.product"
+    ],
+    [
+      "glo-version",
+      "1"
+    ],
+    [
+      "visibility",
+      "organization"
+    ],
+    [
+      "organization",
+      "org-001"
+    ],
+    [
+      "t",
+      "glo:organization:org-001"
+    ],
+    [
+      "location",
+      "vientiane-01"
+    ],
+    [
+      "t",
+      "glo:location:vientiane-01"
+    ],
+    [
+      "t",
+      "glo:scope:org-001:vientiane-01"
+    ],
+    [
+      "client",
+      "bnos-space"
+    ]
+  ],
+  "content": "{\"spec\":\"org.bitos.glo\",\"version\":1,\"type\":\"catalog.product\",\"id\":\"coffee-001\",\"scope\":{\"organizationId\":\"org-001\",\"locationId\":\"vientiane-01\"},\"visibility\":\"organization\",\"data\":{\"name\":\"Coffee\",\"sku\":\"COF-001\",\"price\":35000,\"currency\":\"LAK\",\"trackInventory\":true,\"status\":\"active\"}}"
+}

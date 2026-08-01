@@ -1,6 +1,6 @@
 import { finalizeEvent, type EventTemplate } from "nostr-tools/pure";
-import type { NostrEvent } from "../types/nostr";
-import { normalizePrivateKey } from "../auth";
+import type { NostrEvent } from "../types/nostr.js";
+import { normalizePrivateKey } from "../auth/index.js";
 
 export type NostrExtensionSigner = {
   signEvent?: (

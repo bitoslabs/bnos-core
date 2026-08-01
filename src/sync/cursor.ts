@@ -1,4 +1,4 @@
-import type { NostrEvent } from "../types/nostr";
+import type { NostrEvent } from "../types/nostr.js";
 
 export type SyncQueryWindow = {
   since?: number;

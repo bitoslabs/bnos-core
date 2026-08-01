@@ -3,7 +3,7 @@ export {
   buildBranchAccessByCompany,
   normalizeBranchIds,
   type StaffSyncAccess,
-} from "./access";
+} from "./access.js";
 
 export {
   createSyncQueryWindow,
@@ -15,9 +15,9 @@ export {
   type SyncCursorStorage,
   type SyncQueryWindow,
   type SyncWindowOptions,
-} from "./cursor";
+} from "./cursor.js";
 
-export { getTagValue, getTagValues, uniqueLatest } from "./events";
+export { getTagValue, getTagValues, uniqueLatest } from "./events.js";
 
 export {
   bootstrapIdentityAndCompanies,
@@ -28,4 +28,4 @@ export {
   type BootstrapQueryPlanOptions,
   type BootstrapQueryPlanResult,
   type BootstrapSyncMode,
-} from "./bootstrap";
+} from "./bootstrap.js";

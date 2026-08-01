@@ -1,7 +1,7 @@
 import { SimplePool } from "nostr-tools/pool";
 import type { Event as NostrToolsEvent } from "nostr-tools/core";
 import type { Filter } from "nostr-tools/filter";
-import type { NostrEvent } from "../types/nostr";
+import type { NostrEvent } from "../types/nostr.js";
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 2500;
 const DEFAULT_QUERY_WAIT_MS = 4500;

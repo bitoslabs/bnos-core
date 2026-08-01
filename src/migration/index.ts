@@ -4,7 +4,7 @@ export {
   writeMigrationFlag,
   type BnosMigrationFlag,
   type MigrationStorage,
-} from "./flags";
+} from "./flags.js";
 
 export {
   convertBnosSpaceBranches,
@@ -41,4 +41,4 @@ export {
   type LegacyBnosSpaceStockAdjustment,
   type LegacyBnosSpaceStoreSettings,
   type LegacyBnosSpaceUnit,
-} from "./bnos-space";
+} from "./bnos-space.js";

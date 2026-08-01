@@ -8,4 +8,4 @@ export {
   pruneIdleRelays,
   publishToRelays,
   queryRelays,
-} from "./client";
+} from "./client.js";

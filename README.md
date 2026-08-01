@@ -28,6 +28,11 @@ pnpm add @bitos/bnos-core
 - BNOS record types and record ID utilities
 - Sync cursor, query window, access, and bootstrap helpers
 - BNOS Space migration utilities
+- GLO protocol access through `@bitos/bnos-core/glo`
+
+GLO protocol documentation: [model and wire format](./docs/GLO.md),
+[architecture](./docs/ARCHITECTURE.md), [kind audit](./docs/KIND-AUDIT.md), and
+[security contract](./docs/SECURITY.md).
 
 ## Usage
 
@@ -88,6 +93,7 @@ const event = await signNostrEvent({
 
 ```ts
 import {
+  NOSTR_KINDS,
   createBnosRecord,
   normalizeSyncStatus,
   type BnosRecord,
@@ -99,7 +105,7 @@ type ProductData = {
 };
 
 const record: BnosRecord<ProductData> = createBnosRecord("products", {
-  kind: 30078,
+  kind: NOSTR_KINDS.PRODUCT,
   pubkey: "hex_public_key",
   dTag: "product-001",
   data: {
@@ -108,7 +114,7 @@ const record: BnosRecord<ProductData> = createBnosRecord("products", {
   },
   raw: {
     id: "event_id",
-    kind: 30078,
+    kind: NOSTR_KINDS.PRODUCT,
     pubkey: "hex_public_key",
     created_at: Math.floor(Date.now() / 1000),
     tags: [["d", "product-001"]],
@@ -118,6 +124,34 @@ const record: BnosRecord<ProductData> = createBnosRecord("products", {
   syncStatus: normalizeSyncStatus("new"),
 });
 ```
+
+### Global Object Model
+
+```ts
+import {
+  createGloEventTemplate,
+  createGloObject,
+  type GloProduct,
+} from "@bitos/bnos-core/glo";
+
+const product = createGloObject<GloProduct, "catalog.product">({
+  type: "catalog.product",
+  id: "coffee-001",
+  scope: { organizationId: "org-001" },
+  visibility: "organization",
+  data: {
+    name: "Coffee",
+    price: 35_000,
+    currency: "LAK",
+  },
+});
+
+const template = createGloEventTemplate(product);
+// template.kind === NOSTR_KINDS.PRODUCT (30100)
+```
+
+Known GLO types use their central domain kind. Unknown extension types fall
+back to NIP-78 application data kind `30078`.
 
 ### Relays
 
@@ -163,6 +197,12 @@ Available subpaths:
 - `@bitos/bnos-core/auth`
 - `@bitos/bnos-core/events`
 - `@bitos/bnos-core/events/kinds`
+- `@bitos/bnos-core/glo`
+- `@bitos/bnos-core/glo/adapters`
+- `@bitos/bnos-core/glo/kinds`
+- `@bitos/bnos-core/glo/legacy`
+- `@bitos/bnos-core/glo/model`
+- `@bitos/bnos-core/glo/nostr`
 - `@bitos/bnos-core/migration`
 - `@bitos/bnos-core/relays`
 - `@bitos/bnos-core/sync`

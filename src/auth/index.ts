@@ -4,7 +4,7 @@ export {
   normalizeSecretKey,
   publicKeyToNpub,
   type NormalizedPrivateKey,
-} from "./keys";
+} from "./keys.js";
 
 export {
   BNOS_AUTH_STORAGE_KEYS,
@@ -14,4 +14,4 @@ export {
   type BnosAuthSnapshot,
   type BnosLoginMethod,
   type StorageLike,
-} from "./storage";
+} from "./storage.js";

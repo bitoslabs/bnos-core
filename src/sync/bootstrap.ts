@@ -1,8 +1,8 @@
-import { NOSTR_KINDS } from "../events/kinds";
-import type { NostrEvent } from "../types/nostr";
-import type { SyncQueryWindow } from "./cursor";
-import { withQueryWindow } from "./cursor";
-import { getTagValue, uniqueLatest } from "./events";
+import { NOSTR_KINDS } from "../events/kinds.js";
+import type { NostrEvent } from "../types/nostr.js";
+import type { SyncQueryWindow } from "./cursor.js";
+import { withQueryWindow } from "./cursor.js";
+import { getTagValue, uniqueLatest } from "./events.js";
 
 export type BootstrapSyncMode = "workspace" | "full";
 export type BootstrapQuery = Record<string, unknown>;

@@ -323,6 +323,35 @@ export const NOSTR_KINDS = {
  */
 export type NostrKind = (typeof NOSTR_KINDS)[keyof typeof NOSTR_KINDS];
 
+export type NostrKindLifecycle =
+  | "regular"
+  | "replaceable"
+  | "ephemeral"
+  | "addressable";
+
+/**
+ * Conflicts between deployed BNOS meanings and the public Nostr Registry of
+ * Kinds. They remain readable legacy values but must not be presented as the
+ * registered meaning.
+ */
+export const NOSTR_KIND_REGISTRY_CONFLICTS = [
+  { name: "TYPING_INDICATOR", kind: 1040, registeredAs: "OpenTimestamps" },
+  { name: "STAFF_AUTH", kind: 22242, registeredAs: "Client Authentication" },
+  { name: "MEMBERSHIP", kind: 30311, registeredAs: "Live Event" },
+  {
+    name: "MEMBERSHIP_SUBSCRIPTION",
+    kind: 30312,
+    registeredAs: "Interactive Room",
+  },
+  { name: "PROMOTION", kind: 30313, registeredAs: "Conference Event" },
+  {
+    name: "MEMBERSHIP_CHECK_IN",
+    kind: 30315,
+    registeredAs: "User Statuses",
+  },
+  { name: "CYCLE_COUNT", kind: 30402, registeredAs: "Classified Listing" },
+] as const;
+
 /**
  * Get kind name from kind number (for debugging)
  */
@@ -330,9 +359,30 @@ export function getKindName(kind: number): string | undefined {
   return Object.entries(NOSTR_KINDS).find(([, v]) => v === kind)?.[0];
 }
 
+export function getKindNames(kind: number): string[] {
+  return Object.entries(NOSTR_KINDS)
+    .filter(([, value]) => value === kind)
+    .map(([name]) => name);
+}
+
+export function getKindLifecycle(kind: number): NostrKindLifecycle {
+  if (kind === 0 || kind === 3 || (kind >= 10_000 && kind < 20_000)) {
+    return "replaceable";
+  }
+  if (kind >= 20_000 && kind < 30_000) return "ephemeral";
+  if (kind >= 30_000 && kind < 40_000) return "addressable";
+  return "regular";
+}
+
+export function isAddressableKind(kind: number): boolean {
+  return getKindLifecycle(kind) === "addressable";
+}
+
 /**
- * Check if a kind is a replaceable event (30000-39999)
+ * Check whether only the latest value for an event coordinate is retained.
+ * This includes normal replaceable and addressable events.
  */
 export function isReplaceableKind(kind: number): boolean {
-  return kind >= 30000 && kind < 40000;
+  const lifecycle = getKindLifecycle(kind);
+  return lifecycle === "replaceable" || lifecycle === "addressable";
 }

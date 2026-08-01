@@ -1,15 +1,20 @@
 export {
   NOSTR_KINDS,
+  NOSTR_KIND_REGISTRY_CONFLICTS,
+  getKindLifecycle,
   getKindName,
+  getKindNames,
+  isAddressableKind,
   isReplaceableKind,
   type NostrKind,
-} from "./events/kinds";
+  type NostrKindLifecycle,
+} from "./events/kinds.js";
 
 export {
   signNostrEvent,
   type NostrExtensionSigner,
   type SignNostrEventOptions,
-} from "./events/signing";
+} from "./events/signing.js";
 
 export {
   closeRelays,
@@ -21,7 +26,7 @@ export {
   pruneIdleRelays,
   publishToRelays,
   queryRelays,
-} from "./relays";
+} from "./relays/index.js";
 
 export {
   COMPANY_WIDE_ROLES,
@@ -48,7 +53,7 @@ export {
   type SyncCursorStorage,
   type SyncQueryWindow,
   type SyncWindowOptions,
-} from "./sync";
+} from "./sync/index.js";
 
 export {
   BNOS_AUTH_STORAGE_KEYS,
@@ -63,7 +68,7 @@ export {
   type BnosLoginMethod,
   type NormalizedPrivateKey,
   type StorageLike,
-} from "./auth";
+} from "./auth/index.js";
 
 export {
   createBnosRecord,
@@ -87,7 +92,7 @@ export {
   type NostrEvent,
   type NostrTag,
   type UnsignedNostrEvent,
-} from "./types";
+} from "./types/index.js";
 
 export {
   BNOS_MIGRATION_FLAGS,
@@ -129,4 +134,12 @@ export {
   type LegacyBnosSpaceStoreSettings,
   type LegacyBnosSpaceUnit,
   type MigrationStorage,
-} from "./migration";
+} from "./migration/index.js";
+
+/**
+ * Canonical BNOS Global Object Model.
+ *
+ * A namespace export prevents ambiguous names between the deployed legacy kind
+ * helpers and the lifecycle-correct GLO helpers.
+ */
+export * as glo from "./glo/index.js";

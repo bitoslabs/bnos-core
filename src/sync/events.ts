@@ -1,4 +1,4 @@
-import type { NostrEvent } from "../types/nostr";
+import type { NostrEvent } from "../types/nostr.js";
 
 export const getTagValue = (event: NostrEvent, tagName: string) =>
   event.tags.find((tag) => tag[0] === tagName)?.[1] || "";

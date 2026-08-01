@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:org.bitos.glo:schema:object:v1",
+  "title": "GLO v1 Object",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "version",
+    "type",
+    "id",
+    "scope",
+    "visibility",
+    "data"
+  ],
+  "properties": {
+    "spec": {
+      "const": "org.bitos.glo"
+    },
+    "version": {
+      "const": 1
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~-]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~-]+$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "organizationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ownerPubkey": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "organization",
+        "private"
+      ]
+    },
+    "data": true,
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9.-]+$"
+      }
+    },
+    "encryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encrypted",
+        "scheme"
+      ],
+      "properties": {
+        "encrypted": {
+          "const": true
+        },
+        "scheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

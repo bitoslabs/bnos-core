@@ -1,4 +1,4 @@
-import type { NostrEvent } from "./nostr";
+import type { NostrEvent } from "./nostr.js";
 
 export type BnosCanonicalSyncStatus = "local" | "pending" | "synced" | "failed";
 export type BnosLegacySyncStatus = "new" | "updated" | "deleted";

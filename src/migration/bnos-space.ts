@@ -1,5 +1,5 @@
-import { NOSTR_KINDS } from "../events/kinds";
-import type { UnsignedNostrEvent } from "../types/nostr";
+import { NOSTR_KINDS } from "../events/kinds.js";
+import type { UnsignedNostrEvent } from "../types/nostr.js";
 
 export type LegacyBnosSpaceShopConfig = {
   name?: string;

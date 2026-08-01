@@ -3,7 +3,7 @@ import {
   normalizePublicKey,
   publicKeyToNpub,
   type NormalizedPrivateKey,
-} from "./keys";
+} from "./keys.js";
 
 export const BNOS_AUTH_STORAGE_KEYS = {
   PUBKEY: "nostr_pubkey",

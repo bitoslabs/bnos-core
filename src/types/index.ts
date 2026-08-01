@@ -1,4 +1,4 @@
-export type { NostrEvent, NostrTag, UnsignedNostrEvent } from "./nostr";
+export type { NostrEvent, NostrTag, UnsignedNostrEvent } from "./nostr.js";
 
 export {
   createBnosRecord,
@@ -19,4 +19,4 @@ export {
   type BnosSyncQueueEntry,
   type BnosSyncStatus,
   type BnosTableName,
-} from "./record";
+} from "./record.js";
