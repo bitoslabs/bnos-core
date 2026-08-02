@@ -49,6 +49,43 @@ test("builds indexed topic filters", () => {
   );
 });
 
+test("uses registered BNOS kinds for shifts and cash events", () => {
+  const shift = createGloObject({
+    type: "shift",
+    id: "shift-001",
+    scope: { organizationId: "acme", locationId: "main" },
+    visibility: "organization",
+    data: {
+      number: "SFT-001",
+      status: "active",
+      openedAt: "2026-08-02T00:00:00.000Z",
+    },
+  });
+  const cashEvent = createGloObject({
+    type: "cash-event",
+    id: "cash-001",
+    scope: { organizationId: "acme", locationId: "main" },
+    visibility: "organization",
+    data: {
+      shiftId: "shift-001",
+      type: "cash_in",
+      amount: 100,
+      occurredAt: "2026-08-02T00:00:00.000Z",
+    },
+  });
+
+  const shiftEvent = createGloEventTemplate(shift);
+  const cashEventTemplate = createGloEventTemplate(cashEvent);
+
+  assert.equal(shiftEvent.kind, GLO_KINDS.SHIFT);
+  assert.equal(cashEventTemplate.kind, GLO_KINDS.CASH_EVENT);
+  assert.equal(parseGloEvent({ ...shiftEvent, pubkey: "a".repeat(64) }).object.type, "shift");
+  assert.deepEqual(
+    createGloFilter({ types: ["shift", "cash-event"], organizationId: "acme" }).kinds,
+    [GLO_KINDS.SHIFT, GLO_KINDS.CASH_EVENT],
+  );
+});
+
 test("does not label plaintext GLO JSON as encrypted", () => {
   const object = createGloObject({
     type: "commerce.order",

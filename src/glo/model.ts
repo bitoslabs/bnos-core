@@ -19,6 +19,8 @@ export const GLO_OBJECT_TYPES = [
   "commerce.refund",
   "crm.customer",
   "identity.staff",
+  "shift",
+  "cash-event",
   "inventory.adjustment",
   "subscription.plan",
   "subscription.subscription",
@@ -153,6 +155,44 @@ export type GloPayment = {
   paidAt?: string;
 };
 
+export type GloShift = {
+  number?: string;
+  staffId?: string;
+  staffName?: string;
+  branchId?: string;
+  status: string;
+  openedAt: string;
+  closedAt?: string;
+  openingCash?: number;
+  closingCash?: number;
+  expectedCash?: number;
+  totalSales?: number;
+  totalOrders?: number;
+  totalRefunds?: number;
+  totalRefundAmount?: number;
+  cashSales?: number;
+  cardSales?: number;
+  lightningSales?: number;
+  qrSales?: number;
+  otherSales?: number;
+  totalCashIn?: number;
+  totalCashOut?: number;
+  difference?: number;
+  varianceNote?: string;
+  currency?: string;
+};
+
+export type GloCashEvent = {
+  shiftId?: string;
+  staffId?: string;
+  type: string;
+  amount: number;
+  currency?: string;
+  reason?: string;
+  approvedBy?: string;
+  occurredAt: string;
+};
+
 export type GloCustomer = {
   name?: string;
   nostrPubkey?: string;
@@ -182,6 +222,8 @@ export type GloDataByType = {
   "catalog.product": GloProduct;
   "commerce.order": GloOrder;
   "commerce.payment": GloPayment;
+  "shift": GloShift;
+  "cash-event": GloCashEvent;
   "crm.customer": GloCustomer;
   "subscription.subscription": GloSubscription;
 };

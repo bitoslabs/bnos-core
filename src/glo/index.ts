@@ -36,6 +36,8 @@ export {
   type GloOrderLine,
   type GloOrganization,
   type GloPayment,
+  type GloShift,
+  type GloCashEvent,
   type GloProduct,
   type GloScope,
   type GloSubscription,
